@@ -81,12 +81,20 @@ export default function CameraDirector() {
       }
       return null
     }
+    const activePointers = new Set()
     const onDown = (e) => {
-      s.drag = { x: e.clientX, y: e.clientY, yaw: s.yawT, pitch: s.pitchT }
+      activePointers.add(e.pointerId)
+      if (activePointers.size > 1) {
+        s.drag = null
+        s.moved = 999
+        return
+      }
+      s.drag = { x: e.clientX, y: e.clientY, yaw: s.yawT, pitch: s.pitchT, pt: e.pointerType }
       s.moved = 0
       el.setPointerCapture?.(e.pointerId)
     }
     const onMove = (e) => {
+      if (activePointers.size > 1) return
       if (s.drag) {
         const dx = e.clientX - s.drag.x, dy = e.clientY - s.drag.y
         s.moved = Math.max(s.moved, Math.hypot(dx, dy))
@@ -107,7 +115,8 @@ export default function CameraDirector() {
       el.style.cursor = nearestFlower(pointerToRay(e)) ? 'pointer' : 'grab'
     }
     const onUp = (e) => {
-      const wasClick = s.drag && s.moved < 6
+      activePointers.delete(e.pointerId)
+      const wasClick = s.drag && s.moved < (s.drag.pt === 'touch' ? 12 : 6)
       s.drag = null
       el.style.cursor = 'grab'
       if (!wasClick || s.intro < 0.98) return
@@ -117,6 +126,7 @@ export default function CameraDirector() {
         useValley.getState().set({ focus: { name: sp.name, latin: sp.latin, position: { x: h.x, y: h.y, z: h.z }, id: Math.random() } })
       } else leaveFocus()
     }
+    const onCancel = (e) => { activePointers.delete(e.pointerId); s.drag = null }
     const onKey = (e) => {
       if (e.key === 'Escape') leaveFocus()
       if (s.intro < 0.98) return
@@ -125,12 +135,18 @@ export default function CameraDirector() {
       s.lastInput = live.time
     }
     let touchY = null
-    const onTouchStart = (e) => { touchY = e.touches[0].clientY }
+    const onTouchStart = (e) => { if (e.touches.length === 2) touchY = (e.touches[0].clientY + e.touches[1].clientY) / 2 }
     const onTouchMove = (e) => {
-      if (touchY === null || e.touches.length !== 2) return
-      s.pT = THREE.MathUtils.clamp(s.pT + (touchY - e.touches[0].clientY) * 0.0009, 0, 1)
-      touchY = e.touches[0].clientY
+      if (e.touches.length !== 2) { touchY = null; return }
+      const y = (e.touches[0].clientY + e.touches[1].clientY) / 2
+      if (touchY !== null) {
+        s.pT = THREE.MathUtils.clamp(s.pT + (touchY - y) * 0.0011, 0, 1)
+        s.lastInput = live.time
+        leaveFocus()
+      }
+      touchY = y
     }
+    const onTouchEnd = (e) => { if (e.touches.length < 2) touchY = null }
     const nearestFlower = (ray) => {
       let best = null, bd = 1e9
       for (const h of live.flowerHeads) {
@@ -148,16 +164,20 @@ export default function CameraDirector() {
     el.addEventListener('pointerdown', onDown)
     el.addEventListener('pointermove', onMove)
     el.addEventListener('pointerup', onUp)
+    el.addEventListener('pointercancel', onCancel)
     el.addEventListener('touchstart', onTouchStart, { passive: true })
     el.addEventListener('touchmove', onTouchMove, { passive: true })
+    el.addEventListener('touchend', onTouchEnd, { passive: true })
     window.addEventListener('keydown', onKey)
     return () => {
       el.removeEventListener('wheel', onWheel)
       el.removeEventListener('pointerdown', onDown)
       el.removeEventListener('pointermove', onMove)
       el.removeEventListener('pointerup', onUp)
+      el.removeEventListener('pointercancel', onCancel)
       el.removeEventListener('touchstart', onTouchStart)
       el.removeEventListener('touchmove', onTouchMove)
+      el.removeEventListener('touchend', onTouchEnd)
       window.removeEventListener('keydown', onKey)
     }
   }, [camera, gl])

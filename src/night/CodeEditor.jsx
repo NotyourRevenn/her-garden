@@ -61,13 +61,14 @@ function tokens(src) {
 SNIPS.forEach((s) => { s.tok = tokens(s.code); s.chars = [...s.code].length })
 const esc = (x) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
+const ED_H = Math.min(300, Math.max(170, window.innerHeight - SCENE_H - 14))
 const CSS = `
-#ed{position:fixed;left:14px;right:14px;top:${SCENE_H + 6}px;height:300px;border-radius:12px;background:#0b0c10;border:1px solid rgba(255,255,255,.09);overflow:hidden;font-family:'JetBrains Mono',monospace;color:#fff}
+#ed{position:fixed;left:14px;right:14px;top:${SCENE_H + 6}px;height:${ED_H}px;border-radius:12px;background:#0b0c10;border:1px solid rgba(255,255,255,.09);overflow:hidden;font-family:'JetBrains Mono',monospace;color:#fff}
 #ed .bar{height:28px;display:flex;align-items:center;gap:7px;padding:0 12px;background:#0f1015;border-bottom:1px solid rgba(255,255,255,.06)}
 #ed .bar i{width:9px;height:9px;border-radius:50%;display:block}
 #ed .bar span{margin-left:auto;font-size:10px;color:#6a6f84;letter-spacing:1px}
-#tabs{display:flex;height:28px;border-bottom:1px solid rgba(255,255,255,.06);font-size:11px;color:#5c6072}
-#tabs div{padding:0 14px;display:flex;align-items:center;border-right:1px solid rgba(255,255,255,.05)}
+#tabs{display:flex;height:28px;border-bottom:1px solid rgba(255,255,255,.06);font-size:11px;color:#5c6072;overflow:hidden}
+#tabs div{padding:0 14px;display:flex;align-items:center;border-right:1px solid rgba(255,255,255,.05);white-space:nowrap}
 #tabs div.on{color:#fff;background:#14151c;box-shadow:inset 0 -2px 0 #ff6fa3}
 #tabs div.done{color:#8b8fa3}
 #code{position:absolute;top:58px;left:0;right:0;bottom:22px;padding:6px 0;font:16px/24px 'JetBrains Mono',monospace;white-space:pre;color:#d4d6e0;overflow:hidden}
@@ -75,7 +76,14 @@ const CSS = `
 #code .k{color:#c792ea}#code .f{color:#82aaff}#code .s{color:#c3e88d}#code .nu{color:#f78c6c}#code .c{color:#6b7089;font-style:italic}#code .p{color:#89ddff}
 #code .cur{display:inline-block;width:2px;height:18px;background:#ff6fa3;vertical-align:-3px;margin-left:1px}
 #st{position:absolute;left:0;right:0;bottom:0;height:22px;border-top:1px solid rgba(255,255,255,.06);font-size:10px;color:#5c6072;display:flex;align-items:center;gap:14px;padding:0 12px}
-#st .g{color:#7dffa1}`
+#st .g{color:#7dffa1}
+@media (max-width:600px){
+  #ed{left:8px;right:8px}
+  #tabs div{padding:0 9px;font-size:10px}
+  #code{font:11.5px/18px 'JetBrains Mono',monospace;padding:4px 0}
+  #code .n{width:28px;padding-right:8px}
+  #code .cur{height:13px}
+}`
 
 export function CodeEditor() {
   return (

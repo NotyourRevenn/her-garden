@@ -21,9 +21,9 @@ import { ReelDriver, ReelCamera, updateOverlay } from './night/Reel'
 import * as THREE from 'three'
 
 const QUALITY = {
-  low: { flowers: 0.45, grass: 60000, sprites: 160000, leaves: 90000, butterflies: 14, shadows: 1024, dof: false },
-  medium: { flowers: 0.7, grass: 100000, sprites: 260000, leaves: 160000, butterflies: 18, shadows: 2048, dof: false },
-  high: { flowers: 1, grass: 140000, sprites: 380000, leaves: 240000, butterflies: 24, shadows: 2048, dof: true },
+  low: { flowers: 0.45, grass: 32000, realGrass: 65000, sprites: 70000, leaves: 45000, butterflies: 12, pollen: 700, petals: 80, fireflies: 700, dayNight: 700, nightFlowers: 360, shadows: 512, dof: false, msaa: 0 },
+  medium: { flowers: 0.7, grass: 100000, realGrass: 140000, sprites: 260000, leaves: 160000, butterflies: 18, pollen: 1200, petals: 120, fireflies: 1100, dayNight: 986, nightFlowers: 520, shadows: 2048, dof: false, msaa: 2 },
+  high: { flowers: 1, grass: 140000, realGrass: 200000, sprites: 380000, leaves: 240000, butterflies: 24, pollen: 1600, petals: 160, fireflies: 1400, dayNight: 986, nightFlowers: 520, shadows: 2048, dof: true, msaa: 4 },
 }
 
 function Clock() {
@@ -73,7 +73,7 @@ export default function World({ quality = 'high' }) {
       <Clouds />
       <Terrain />
       <Grass count={REEL ? Math.round(q.grass * 0.5) : q.grass} />
-      {REEL && !location.search.includes('nog') && <RealGrass />}
+      {REEL && !location.search.includes('nog') && <RealGrass blades={q.realGrass} />}
       <LeafSprites count={q.leaves} />
       <SpriteFlowers count={q.sprites} />
       {/* hand-built 3D species are now a supporting cast; the photo library leads */}
@@ -81,15 +81,15 @@ export default function World({ quality = 'high' }) {
       <PhotoFlowers quality={quality} />
       {!REEL && <Rabbits />}
       {!location.search.includes('nob') && <Butterflies count={q.butterflies} />}
-      <Pollen />
-      <DriftingPetals />
+      <Pollen count={q.pollen} />
+      <DriftingPetals count={q.petals} />
       <LightRays />
       {REEL ? <><ReelDriver /><ReelCamera /></> : <CameraDirector />}
-      {REEL && <DayNightFlowers />}
-      <NightFlowers />
-      <Fireflies />
+      {REEL && <DayNightFlowers count={q.dayNight} />}
+      <NightFlowers count={q.nightFlowers} />
+      <Fireflies count={q.fireflies} />
       {REEL && <FireflyHearts />}
-      {FX && <EffectComposer multisampling={4}>
+      {FX && <EffectComposer multisampling={q.msaa}>
         {q.dof ? <DepthOfField worldFocusDistance={4.5} worldFocusRange={9} bokehScale={2.2} /> : <></>}
         <NightGrade />
         <Bloom mipmapBlur luminanceThreshold={0.82} luminanceSmoothing={0.25} intensity={0.45} radius={0.65} />

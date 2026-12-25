@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { rng, heightAt } from '../world/terrain'
-import { tod, reel, DUR, CODE } from './tod'
+import { tod, reel, DUR, CODE, SCENE_H } from './tod'
 import { camPose } from './Reel'
 
 const GHOSTS = 5                   // trail copies: each firefly leaves a short light streak while it flies (TouchDesigner feedback look)
@@ -80,7 +80,8 @@ export default function FireflyHearts({ text = 'for you' }) {
       const cx = cv.getContext('2d')
       cx.font = '220px "Great Vibes"'; cx.textAlign = 'center'; cx.textBaseline = 'alphabetic'; cx.fillStyle = '#fff'
       cx.fillText(text, 700, 280)
-      const w = cx.measureText(text).width, scale = 2.9 / w
+      const aspect = window.innerWidth / (CODE ? SCENE_H : window.innerHeight)
+      const w = cx.measureText(text).width, scale = (aspect < 0.6 ? 2.15 : 2.9) / w
       const img = cx.getImageData(0, 0, cv.width, cv.height).data
       const Rn = rng(2024), pts = []
       for (let y = 0; y < cv.height; y += 3) for (let x = 0; x < cv.width; x += 3) if (img[(y * cv.width + x) * 4 + 3] > 140) pts.push([x + (Rn() - 0.5) * 1.8, y + (Rn() - 0.5) * 1.8])

@@ -23,4 +23,4 @@ export function todAt(t) {
 
 /** ?code: the reel layout with the scene on top and a code editor typing underneath */
 export const CODE = new URLSearchParams(window.location.search).has('code')
-export const SCENE_H = 860
+export const SCENE_H = window.innerHeight >= 1180 ? 860 : Math.max(320, Math.round(window.innerHeight * 0.64))

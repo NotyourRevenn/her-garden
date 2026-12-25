@@ -124,14 +124,14 @@ export function ReelOverlay() {
   const sh = '0 2px 22px rgba(60,20,0,.45), 0 1px 3px rgba(0,0,0,.25)'
   return (
     <div id="reel-ov" style={{ position: 'fixed', left: 0, right: 0, top: 0, height: CODE ? SCENE_H : '100%', overflow: 'hidden', pointerEvents: 'none', color: '#fff', textAlign: 'center' }}>
-      <div id="r-clock" style={{ position: 'absolute', top: 60, left: 0, right: 0, font: '600 15px Manrope', letterSpacing: 5, opacity: 0, textShadow: '0 1px 8px rgba(0,0,0,.4)' }} />
-      <div id="r-shade" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 520, background: 'linear-gradient(rgba(45,18,4,.42), rgba(45,18,4,.18) 55%, transparent)', opacity: 0 }} />
-      <div id="r-title" style={{ position: 'absolute', top: 150, left: 40, right: 40, textShadow: sh, opacity: 0 }}>
-        <div style={{ font: '600 15px Manrope', letterSpacing: 6, opacity: 0.9, marginBottom: 14 }}>POV</div>
-        <div style={{ font: '600 50px/1.02 "Cormorant Garamond"' }}>she loves flowers…</div>
-        <div style={{ font: 'italic 500 31px/1.15 "Cormorant Garamond"', marginTop: 12 }}>so I coded her a garden<br />that never wilts</div>
+      <div id="r-clock" style={{ position: 'absolute', top: 'clamp(16px, 3.8vh, 60px)', left: 0, right: 0, font: '600 clamp(12px, 3vw, 15px) Manrope', letterSpacing: 5, opacity: 0, textShadow: '0 1px 8px rgba(0,0,0,.4)' }} />
+      <div id="r-shade" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 'clamp(220px, 42%, 520px)', background: 'linear-gradient(rgba(45,18,4,.42), rgba(45,18,4,.18) 55%, transparent)', opacity: 0 }} />
+      <div id="r-title" style={{ position: 'absolute', top: 'clamp(52px, 14%, 150px)', left: 20, right: 20, textShadow: sh, opacity: 0 }}>
+        <div style={{ font: '600 clamp(11px, 3vw, 15px) Manrope', letterSpacing: 6, opacity: 0.9, marginBottom: 12 }}>POV</div>
+        <div style={{ font: '600 clamp(32px, 8.5vw, 50px)/1.02 "Cormorant Garamond"' }}>she loves flowers…</div>
+        <div style={{ font: 'italic 500 clamp(21px, 5.4vw, 31px)/1.15 "Cormorant Garamond"', marginTop: 10 }}>so I coded her a garden<br />that never wilts</div>
       </div>
-      <div id="r-wm" style={{ position: 'absolute', bottom: CODE ? 22 : 300, left: 0, right: 0, font: '600 17px Manrope', letterSpacing: 1.5, color: 'rgba(255,255,255,.62)', textShadow: '0 1px 6px rgba(0,0,0,.35)' }}>@Subhajit_mondal</div>
+      <div id="r-wm" style={{ position: 'absolute', bottom: CODE ? 14 : 'clamp(28px, 15vh, 300px)', left: 0, right: 0, font: '600 clamp(13px, 3.5vw, 17px) Manrope', letterSpacing: 1.5, color: 'rgba(255,255,255,.62)', textShadow: '0 1px 6px rgba(0,0,0,.35)' }}>@Subhajit_mondal</div>
     </div>
   )
 }

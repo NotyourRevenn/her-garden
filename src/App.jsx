@@ -7,8 +7,12 @@ import { REEL, CODE, SCENE_H } from './night/tod'
 import { CodeEditor } from './night/CodeEditor'
 import { ReelOverlay } from './night/Reel'
 
-// ?q=low | medium | high (default high). Lower it on laptops with integrated graphics.
-const quality = new URLSearchParams(window.location.search).get('q') || 'high'
+// ?q=low | medium | high. Auto-selects 'low' on phones for smooth frame rates unless ?q= is passed.
+const params = new URLSearchParams(window.location.search)
+const isMobile = /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent) ||
+  (window.matchMedia?.('(pointer: coarse)')?.matches && Math.min(window.innerWidth, window.innerHeight) <= 900)
+const quality = params.get('q') || (isMobile ? 'low' : 'high')
+const preserveBuffer = REEL && params.has('render')
 
 export default function App() {
   return (
@@ -17,8 +21,8 @@ export default function App() {
       <Canvas
         frameloop={REEL ? 'never' : 'always'}
         shadows
-        dpr={[1, quality === 'low' ? 1.25 : 1.75]}
-        gl={{ preserveDrawingBuffer: REEL, antialias: false, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
+        dpr={[1, quality === 'low' ? 1.15 : 1.75]}
+        gl={{ preserveDrawingBuffer: preserveBuffer, antialias: false, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
         camera={{ fov: CODE ? 48 : 55, near: 0.05, far: 2000, position: [26, 46, 118] }}
       >
         <Suspense fallback={null}>
